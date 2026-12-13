@@ -1,14 +1,21 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PlusCircle, Receipt } from "lucide-react";
 
 function ExpenseForm({ members, onAddExpense }) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [paidBy, setPaidBy] = useState(members[0] || "");
+  const [paidBy, setPaidBy] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  function handleSubmit(e) {
+  useEffect(() => {
+    if (!members.includes(paidBy)) {
+      setPaidBy(members[0] || "");
+    }
+  }, [members, paidBy]);
+
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!description.trim()) {
@@ -33,17 +40,22 @@ function ExpenseForm({ members, onAddExpense }) {
       return;
     }
 
-    onAddExpense({
-      id: crypto.randomUUID(),
+    setSaving(true);
+    setError("");
+
+    const success = await onAddExpense({
       description: description.trim(),
-      amount: Math.round(numericAmount * 100),
+      amount: numericAmount,
       paidBy,
-      date: new Date().toISOString()
     });
 
-    setDescription("");
-    setAmount("");
-    setError("");
+    setSaving(false);
+
+    if (success) {
+      setDescription("");
+      setAmount("");
+      setError("");
+    }
   }
 
   return (
@@ -62,7 +74,6 @@ function ExpenseForm({ members, onAddExpense }) {
       <form onSubmit={handleSubmit}>
         <div className="form-field">
           <label htmlFor="description">Expense description</label>
-
           <input
             id="description"
             type="text"
@@ -75,7 +86,6 @@ function ExpenseForm({ members, onAddExpense }) {
 
         <div className="form-field">
           <label htmlFor="amount">Amount (₹)</label>
-
           <input
             id="amount"
             type="number"
@@ -89,7 +99,6 @@ function ExpenseForm({ members, onAddExpense }) {
 
         <div className="form-field">
           <label htmlFor="paidBy">Paid by</label>
-
           <select
             id="paidBy"
             value={paidBy}
@@ -109,10 +118,10 @@ function ExpenseForm({ members, onAddExpense }) {
         <button
           type="submit"
           className="primary-button submit-expense"
-          disabled={members.length < 2}
+          disabled={members.length < 2 || saving}
         >
           <PlusCircle size={18} />
-          Add Expense
+          {saving ? "Saving..." : "Add Expense"}
         </button>
 
         {members.length < 2 && (

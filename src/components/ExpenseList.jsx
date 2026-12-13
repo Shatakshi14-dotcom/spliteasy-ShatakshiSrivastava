@@ -2,12 +2,13 @@
 import { Trash2, ReceiptText } from "lucide-react";
 
 function ExpenseList({ expenses, onDeleteExpense }) {
-  function formatCurrency(amountInPaise) {
+  function formatCurrency(amount) {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
-      maximumFractionDigits: 2
-    }).format(amountInPaise / 100);
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
   }
 
   return (
@@ -32,7 +33,7 @@ function ExpenseList({ expenses, onDeleteExpense }) {
       ) : (
         <div className="expense-items">
           {expenses.map((expense) => (
-            <div className="expense-item" key={expense.id}>
+            <div className="expense-item" key={expense._id}>
               <div className="expense-description">
                 <div className="expense-icon">
                   <ReceiptText size={18} />
@@ -50,7 +51,7 @@ function ExpenseList({ expenses, onDeleteExpense }) {
                 <button
                   type="button"
                   className="remove-button"
-                  onClick={() => onDeleteExpense(expense.id)}
+                  onClick={() => onDeleteExpense(expense._id)}
                   aria-label={`Delete ${expense.description}`}
                   title="Delete expense"
                 >

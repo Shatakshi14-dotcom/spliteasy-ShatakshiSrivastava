@@ -1,9 +1,15 @@
 
-import { Wallet, TrendingUp, Users, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import {
+  Wallet,
+  TrendingUp,
+  Users,
+  ArrowUpRight,
+  ArrowDownRight,
+} from "lucide-react";
 
 function BalanceSummary({ members, expenses }) {
   const totalSpent = expenses.reduce(
-    (total, expense) => total + expense.amount,
+    (total, expense) => total + Number(expense.amount),
     0
   );
 
@@ -14,7 +20,7 @@ function BalanceSummary({ members, expenses }) {
   const memberBalances = members.map((member) => {
     const totalPaid = expenses
       .filter((expense) => expense.paidBy === member)
-      .reduce((total, expense) => total + expense.amount, 0);
+      .reduce((total, expense) => total + Number(expense.amount), 0);
 
     return {
       name: member,
@@ -24,13 +30,13 @@ function BalanceSummary({ members, expenses }) {
     };
   });
 
-  function formatCurrency(amountInPaise) {
+  function formatCurrency(amount) {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(amountInPaise / 100);
+    }).format(amount);
   }
 
   return (
@@ -97,18 +103,20 @@ function BalanceSummary({ members, expenses }) {
                 </div>
 
                 <div className="balance-result">
-                  <span className={
-                    member.balance > 0
-                      ? "balance-positive"
-                      : member.balance < 0
-                      ? "balance-negative"
-                      : "balance-neutral"
-                  }>
-                    {member.balance > 0
-                      ? <ArrowUpRight size={15} />
-                      : member.balance < 0
-                      ? <ArrowDownRight size={15} />
-                      : null}
+                  <span
+                    className={
+                      member.balance > 0
+                        ? "balance-positive"
+                        : member.balance < 0
+                        ? "balance-negative"
+                        : "balance-neutral"
+                    }
+                  >
+                    {member.balance > 0 ? (
+                      <ArrowUpRight size={15} />
+                    ) : member.balance < 0 ? (
+                      <ArrowDownRight size={15} />
+                    ) : null}
                     {member.balance > 0 ? "+" : ""}
                     {formatCurrency(member.balance)}
                   </span>

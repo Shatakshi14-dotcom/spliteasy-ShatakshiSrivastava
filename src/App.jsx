@@ -5,53 +5,105 @@ import GroupSetup from "./components/GroupSetup.jsx";
 import ExpenseForm from "./components/ExpenseForm.jsx";
 import ExpenseList from "./components/ExpenseList.jsx";
 import BalanceSummary from "./components/BalanceSummary.jsx";
+import {
+  getPeople,
+  getExpenses,
+  addPerson,
+  deletePerson,
+  addExpense as createExpense,
+  deleteExpense as removeExpense,
+} from "./api.js";
 import "./App.css";
 
-const STORAGE_KEY = "spliteasy-data";
-
-function getSavedData() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : null;
-  } catch {
-    return null;
-  }
-}
-
 function App() {
-  const [initialData] = useState(getSavedData);
+  const [people, setPeople] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [groupName, setGroupName] = useState("Weekend Getaway");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [groupName, setGroupName] = useState(
-    initialData?.groupName || "Weekend Getaway"
-  );
-
-  const [members, setMembers] = useState(
-    Array.isArray(initialData?.members)
-      ? initialData.members
-      : ["Shatakshi", "Aman", "Riya"]
-  );
-
-  const [expenses, setExpenses] = useState(
-    Array.isArray(initialData?.expenses)
-      ? initialData.expenses
-      : []
-  );
+  const members = people.map((person) => person.name);
 
   useEffect(() => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ groupName, members, expenses })
-    );
-  }, [groupName, members, expenses]);
+    async function loadData() {
+      try {
+        setLoading(true);
+        setError("");
 
-  function addExpense(expense) {
-    setExpenses((previous) => [...previous, expense]);
+        const [peopleResponse, expensesResponse] = await Promise.all([
+          getPeople(),
+          getExpenses(),
+        ]);
+
+        setPeople(peopleResponse.data);
+        setExpenses(expensesResponse.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "Could not load data. Please check your backend connection."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
+
+  async function handleAddMember(name) {
+    try {
+      setError("");
+      const response = await addPerson(name);
+      setPeople((previous) => [...previous, response.data]);
+      return true;
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not add member.");
+      return false;
+    }
   }
 
-  function deleteExpense(id) {
-    setExpenses((previous) =>
-      previous.filter((expense) => expense.id !== id)
-    );
+  async function handleRemoveMember(name) {
+    const person = people.find((item) => item.name === name);
+    if (!person) return;
+
+    try {
+      setError("");
+      await deletePerson(person._id);
+
+      setPeople((previous) =>
+        previous.filter((item) => item._id !== person._id)
+      );
+
+      setExpenses((previous) =>
+        previous.filter((expense) => expense.paidBy !== name)
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not remove member.");
+    }
+  }
+
+  async function handleAddExpense(expense) {
+    try {
+      setError("");
+      const response = await createExpense(expense);
+      setExpenses((previous) => [response.data, ...previous]);
+      return true;
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not add expense.");
+      return false;
+    }
+  }
+
+  async function handleDeleteExpense(id) {
+    try {
+      setError("");
+      await removeExpense(id);
+      setExpenses((previous) =>
+        previous.filter((expense) => expense._id !== id)
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not delete expense.");
+    }
   }
 
   return (
@@ -69,30 +121,38 @@ function App() {
           </div>
         </section>
 
-        <GroupSetup
-          members={members}
-          setMembers={setMembers}
-          groupName={groupName}
-          setGroupName={setGroupName}
-          expenses={expenses}
-        />
+        {loading ? (
+          <p className="loading-message">Loading your group data...</p>
+        ) : (
+          <>
+            {error && <p className="error-message">{error}</p>}
 
-        <div className="expense-layout">
-          <ExpenseForm
-            members={members}
-            onAddExpense={addExpense}
-          />
+            <GroupSetup
+              members={members}
+              groupName={groupName}
+              setGroupName={setGroupName}
+              onAddMember={handleAddMember}
+              onRemoveMember={handleRemoveMember}
+            />
 
-          <ExpenseList
-            expenses={expenses}
-            onDeleteExpense={deleteExpense}
-          />
-        </div>
+            <div className="expense-layout">
+              <ExpenseForm
+                members={members}
+                onAddExpense={handleAddExpense}
+              />
 
-        <BalanceSummary
-          members={members}
-          expenses={expenses}
-        />
+              <ExpenseList
+                expenses={expenses}
+                onDeleteExpense={handleDeleteExpense}
+              />
+            </div>
+
+            <BalanceSummary
+              members={members}
+              expenses={expenses}
+            />
+          </>
+        )}
       </main>
     </div>
   );

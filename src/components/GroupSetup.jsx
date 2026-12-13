@@ -1,12 +1,19 @@
 
 import { useState } from "react";
-import { Users, Plus, X, UserRound } from "lucide-react";
+import { Users, Plus, X } from "lucide-react";
 
-function GroupSetup({ members, setMembers, groupName, setGroupName, expenses = [] }) {
+function GroupSetup({
+  members,
+  groupName,
+  setGroupName,
+  onAddMember,
+  onRemoveMember,
+}) {
   const [newMember, setNewMember] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  function addMember(e) {
+  async function addMember(e) {
     e.preventDefault();
 
     const name = newMember.trim();
@@ -21,32 +28,37 @@ function GroupSetup({ members, setMembers, groupName, setGroupName, expenses = [
       return;
     }
 
-    if (members.some(member =>
-      member.toLowerCase() === name.toLowerCase()
-    )) {
+    if (members.some((member) => member.toLowerCase() === name.toLowerCase())) {
       setError("This member already exists.");
       return;
     }
 
-    setMembers([...members, name]);
-    setNewMember("");
+    setSaving(true);
+    const success = await onAddMember(name);
+    setSaving(false);
+
+    if (success) {
+      setNewMember("");
+      setError("");
+    }
+  }
+
+  async function removeMember(member) {
+    if (members.length <= 2) {
+      setError("A group must have at least 2 members.");
+      return;
+    }
+
+    const success = window.confirm(
+      `Remove ${member}? Their recorded expenses will also be deleted.`
+    );
+
+    if (!success) return;
+
     setError("");
+    await onRemoveMember(member);
   }
 
-  function removeMember(memberToRemove) {
-  if (expenses.length > 0) {
-    setError("Delete all recorded expenses before changing group members.");
-    return;
-  }
-
-  if (members.length <= 2) {
-    setError("A group must have at least 2 members.");
-    return;
-  }
-
-  setMembers(members.filter((member) => member !== memberToRemove));
-  setError("");
-}
   return (
     <section className="group-card">
       <div className="section-heading">
@@ -62,7 +74,6 @@ function GroupSetup({ members, setMembers, groupName, setGroupName, expenses = [
 
       <div className="group-name-field">
         <label htmlFor="groupName">Group name</label>
-
         <input
           id="groupName"
           type="text"
@@ -86,9 +97,9 @@ function GroupSetup({ members, setMembers, groupName, setGroupName, expenses = [
             maxLength={30}
           />
 
-          <button type="submit" className="add-button">
+          <button type="submit" className="add-button" disabled={saving}>
             <Plus size={18} />
-            Add
+            {saving ? "Adding..." : "Add"}
           </button>
         </div>
       </form>
@@ -101,7 +112,7 @@ function GroupSetup({ members, setMembers, groupName, setGroupName, expenses = [
       </div>
 
       <div className="member-list">
-        {members.map((member, index) => (
+        {members.map((member) => (
           <div className="member-item" key={member}>
             <div className="member-avatar">
               {member.charAt(0).toUpperCase()}
