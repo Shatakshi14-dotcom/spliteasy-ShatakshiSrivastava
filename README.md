@@ -1,116 +1,154 @@
-# SplitEasy – Group Expense Tracker
+# SplitEasy – MERN Expense Sharing App
 
-A simple and responsive group expense management application built with React and Vite. SplitEasy helps friends and groups record shared expenses, calculate equal contributions, and track individual balances.
-
-## Live Demo
-
-[Open SplitEasy](https://spliteasy-shatakshi-srivastava.vercel.app/)
-
-## GitHub Repository
-
-[View Source Code](https://github.com/Shatakshi14-dotcom/spliteasy-ShatakshiSrivastava)
+SplitEasy is a full-stack expense-sharing application built using the MERN stack. It allows users to register, log in, create private groups, manage shared expenses, and track how much each group member owes or is owed.
 
 ## Features
 
-- Create and manage expense groups
-- Add 2–6 group members
-- Record expenses with description, amount, and payer
-- View a list of recorded expenses
-- Delete expenses
-- Calculate total group spending
-- Calculate equal expense share per member
-- View individual balances
-- Automatically save group and expense data using browser localStorage
-- Responsive dashboard interface
+### Authentication
+- User registration and login.
+- Secure password hashing using bcryptjs.
+- JWT-based authentication with token expiration.
+- Protected API routes.
+- Automatic logout when authentication expires.
+- Session persistence after refreshing the page.
+
+### Group Management
+- Create and manage private expense groups.
+- Add 2–6 members to each group.
+- View and delete groups.
+- Each user can access only their own groups.
+
+### Expense Management
+- Add, edit, and delete expenses.
+- Assign expenses to group members.
+- Calculate total spending and equal shares.
+- Display individual member balances.
 
 ## Tech Stack
 
+**Frontend**
 - React
-- JavaScript
 - Vite
-- CSS3
+- Axios
 - Lucide React
-- Browser localStorage
+- CSS
 
-## How It Works
-
-SplitEasy calculates each member's balance using:
-
-**Individual Balance = Total Amount Paid − Equal Share**
-
-A positive balance means the member is owed money. A negative balance means the member owes money.
-
-### Example
-
-For a group of three members:
-
-| Member | Amount Paid | Equal Share | Balance |
-|---|---:|---:|---:|
-| Aman | ₹900 | ₹400 | +₹500 |
-| Riya | ₹300 | ₹400 | −₹100 |
-| Karan | ₹0 | ₹400 | −₹400 |
-
-Total Expenses: ₹1,200
-
-## Run Locally
-
-### Prerequisites
-
+**Backend**
 - Node.js
-- npm
+- Express.js
+- MongoDB Atlas
+- Mongoose
+- JSON Web Tokens
+- bcryptjs
 
-### Installation
+## Project Structure
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Shatakshi14-dotcom/spliteasy-ShatakshiSrivastava.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd spliteasy-ShatakshiSrivastava
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open the localhost URL shown in your terminal.
-
-### Production Build
-
-```bash
-npm run build
+```text
+spliteasy/
+├── server/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── .env.example
+│   └── server.js
+├── src/
+│   ├── components/
+│   ├── App.jsx
+│   ├── App.css
+│   └── api.js
+├── package.json
+└── README.md
 ```
 
-## Data Storage
+## Getting Started
 
-The application uses browser localStorage to preserve group and expense information across page refreshes on the same browser.
+### 1. Clone the repository
 
-Data is stored locally and is not synchronized between different users or devices.
+```bash
+git clone https://github.com/Shatakshi14-dotcom/spliteasy-ShatakshiSrivastava.git
+cd spliteasy-ShatakshiSrivastava
+```
 
-## Deployment
+### 2. Install frontend dependencies
 
-Deployed using Vercel.
+```bash
+npm install
+```
 
-Live URL: https://spliteasy-shatakshi-srivastava.vercel.app/
+### 3. Install backend dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file inside the `server` directory using `.env.example` as a reference.
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
+```
+
+Never commit your actual `.env` file or credentials.
+
+### 5. Start the backend
+
+From the `server` directory:
+
+```bash
+npm run dev
+```
+
+### 6. Start the frontend
+
+Open another terminal in the project root:
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed by Vite in your browser.
+
+## API Overview
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Get current user |
+| GET | `/api/groups` | Get user's groups |
+| POST | `/api/groups` | Create a group |
+| DELETE | `/api/groups/:id` | Delete a group |
+| GET | `/api/groups/:id/expenses` | Get group expenses |
+| POST | `/api/groups/:id/expenses` | Add an expense |
+| PUT | `/api/groups/:id/expenses/:expenseId` | Update an expense |
+| DELETE | `/api/groups/:id/expenses/:expenseId` | Delete an expense |
+
+All group and expense endpoints require a valid JWT bearer token.
+
+## Security
+
+- Passwords are hashed before being stored.
+- Password hashes are excluded from normal user queries and API responses.
+- Protected routes verify JWT authentication.
+- Group ownership is checked before accessing or modifying group data.
+- Users cannot access another user's private groups.
+
+## Testing
+
+The project has been checked for:
+- User registration and login.
+- Private group access across different accounts.
+- Expense creation, editing, and deletion.
+- Authentication persistence after refresh.
+- Unauthorized access handling.
+- ESLint checks and production build.
 
 ## Author
 
 **Shatakshi Srivastava**
 
-GitHub: [@Shatakshi14-dotcom](https://github.com/Shatakshi14-dotcom)
-
----
-
-Built as part of the CodGen Virtual Internship Program – Week 1.
+GitHub: [Shatakshi14-dotcom](https://github.com/Shatakshi14-dotcom)

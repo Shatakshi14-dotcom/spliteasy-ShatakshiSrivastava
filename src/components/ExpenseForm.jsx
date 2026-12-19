@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import {useState } from "react";
 import { PlusCircle, Receipt } from "lucide-react";
 
 function ExpenseForm({ members, onAddExpense }) {
@@ -9,11 +8,6 @@ function ExpenseForm({ members, onAddExpense }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!members.includes(paidBy)) {
-      setPaidBy(members[0] || "");
-    }
-  }, [members, paidBy]);
 
   async function handleSubmit(e) {
     e.preventDefault();

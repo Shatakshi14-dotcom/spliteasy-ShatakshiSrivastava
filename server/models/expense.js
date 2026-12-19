@@ -5,19 +5,28 @@ const expenseSchema = new mongoose.Schema(
   {
     description: {
       type: String,
-      required: [true, "Expense description is required"],
+      required: true,
       trim: true,
     },
+
     amount: {
       type: Number,
-      required: [true, "Amount is required"],
-      min: [0.01, "Amount must be greater than 0"],
+      required: true,
+      min: [0.01, "Amount must be greater than zero."],
     },
+
     paidBy: {
       type: String,
-      required: [true, "Payer is required"],
+      required: true,
       trim: true,
     },
+
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+      required: true,
+    },
+
     date: {
       type: Date,
       default: Date.now,
